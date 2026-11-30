@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.5] - 2026-11-30
+
+- `WhopChatView(hideRepliesInConversation = true)` keeps thread replies out of the main conversation, as the iOS SDK's option does. Each parent message keeps its reply count, which opens the thread. Opening a link or search result that points at a hidden reply opens its thread at that reply. It's off by default and only applies when `threadsEnabled` is on.
+- Reply counts show the avatars of the people who replied, and there is less space below each message.
+- `WhopChatStyle` sets the message layout: `IMessage` bubbles, the default, or `Discord`, a compact layout that matches the iOS SDK's Discord style. Pass it as `style` to `WhopChatView`, `WhopChatThreadView` and `WhopSearchView`, and as `chatStyle` to `WhopDMsListView`.
+- Images and videos in chat load optimized versions when the server has them, and the original otherwise.
+- Reply previews load with their messages. Before this, the SDK fetched each replied-to message that wasn't cached on its own, so reply previews could appear late.
+- A DM keeps the other person's name and avatar after they leave it. Before this, the DM lost its name or disappeared from the list. Their avatar is dimmed and their online status is hidden.
+- Apps built against 0.1.4 must be rebuilt: the new parameters change the compiled signatures of `WhopChatView`, `WhopChatThreadView`, `WhopDMsListView` and `WhopSearchView`.
+
 ## [0.1.4] - 2026-11-22
 
 - Tapping an image or video in chat no longer rotates the screen. The media viewer now keeps the host app's orientation and respects the user's auto-rotate setting. Before this, it asked Android to follow the sensor whatever that setting was. On a phone held off upright with auto-rotate locked, the screen turned to landscape and back. In a host whose activity is recreated on rotation, as WhopX's is, the viewer closed before it appeared.
