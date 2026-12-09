@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.6] - 2026-12-05
+
+- A message sent or received as email shows as an email card with its sender, recipients, subject and a preview. Tapping it, or Show full email, opens the whole email in a sheet. Before this, such a message showed only its text and attachments. Links inside the full email open in the browser and don't reach the host as `ChatEvent.UrlTap`.
+- Messages an automation posts from the user's account show on the incoming side, as on web. Before this, the `IMessage` style showed them as the user's own messages.
+- Group chat details no longer crash when two or more members have no membership ID. Those members show no remove button.
+- A chat video playing with sound pauses when headphones are unplugged or a Bluetooth headset disconnects, instead of carrying on through the speaker. Muted videos keep playing.
+- A link in a sent message gets one preview, without the punctuation after it: `https://whop.com/blog.` at the end of a message previews `https://whop.com/blog`, and a link sent twice previews once. A link written without `https://`, like `whop.com`, previews `https://whop.com`; before this it was sent as written, and its preview never loaded. Text whose ending isn't a real top-level domain, like `file.txt`, no longer gets a preview, and neither do file names like `README.md` or `app.py` and the part of an email address before the `@`.
+- Search fields keep their height when the user types. Before this, the clear button made them taller and moved everything below.
+- A DM with a suspended account says "This account has been suspended."
+- The same emoji sent in different encodings shows as one reaction pill with the combined count, and selecting or removing it acts on all of them. Before this, it could show as several pills.
+- The SDK depends on OkHttp's `logging-interceptor` 5.3.2, matching the `okhttp` 5.3.2 it already required. 0.1.5 asked for 4.12.0.
+- For Whop's own apps, behind `@WhopInternalApi`: `WhopSDK.sendMessage` sends a message with text and files to a channel with no chat view on screen, once `WhopSDK.configure` has run in that process. Each `WhopOutgoingFile` can carry its type; without one, the file's extension sets it. Links in the text get previews, found the same way as in the chat view. It returns `WhopSendResult.Sent`, `Failed(message, retryable)` or `NotConfigured`. Calling it again with the same id from `WhopSDK.newMessageId()` never posts a second message or uploads the files again, so a background job can retry it. It takes the `WhopSDK.userId` from when the send was queued, so a retry fails instead of posting after someone else signs in.
+- When a file finishes uploading but the server is still processing it after five minutes, as a long video can be, `sendMessage` returns a retryable failure and keeps that file's id for the signed-in user. The same happens when the connection drops while the SDK checks an uploaded file. The SDK keeps the id as soon as the file is uploaded, so a send cancelled while it waits keeps it too. The message's other files still upload in that attempt. A retry checks the same file again instead of uploading it a second time. If the server failed to process it, no longer has it, or still hasn't finished it after that second check, the retry uploads it once more.
+- Also internal: `WhopSDK.showSending` shows a queued message in its chat at once, with a spinner over its files, even offline. `sendMessage` with the same id replaces it with the uploaded message in the same place. A send that fails for good removes it, `WhopSDK.discardUnsent` removes it when the host gives up, and signing out removes it with the user's other messages.
+- Also internal: `WhopDMsListView(rowProvider, …)` takes `selectedChannelIds` and `onToggleChannel` to pick several chats. Each row shows a checkbox, pinned chats join the list, and filters, row menus and support tickets are hidden. With `selectedChannelIds` left null the list works as before.
+- Apps that call the internal `WhopDMsListView(rowProvider, …)` overload must be rebuilt: the new parameters change its compiled signature. Public APIs are unchanged.
+
 ## [0.1.5] - 2026-11-30
 
 - `WhopChatView(hideRepliesInConversation = true)` keeps thread replies out of the main conversation, as the iOS SDK's option does. Each parent message keeps its reply count, which opens the thread. Opening a link or search result that points at a hidden reply opens its thread at that reply. It's off by default and only applies when `threadsEnabled` is on.
